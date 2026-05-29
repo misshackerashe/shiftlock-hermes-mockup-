@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ShiftLock Hermes — Panel de Gestión</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Syne:wght@600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--navy:#243256;--blue:#3A639B;--mid:#30476A;--sky:#569FDB;--light:#6AA2D7;--pale:#B2CEE2;--bg:#EEF2F8;--text:#243256;--muted:#5a6a8a;--border:rgba(36,50,86,0.10);--sb:230px;--green:#1D9E75;--amber:#EF9F27;--red:#E24B4A;--purple:#7F77DD;--gbg:#E1F5EE;--abg:#FEF7E8;--rbg:#FDEBEB;--bbg:#E6F3FC;}
+html,body{height:100%;font-family:"DM Sans",sans-serif;background:var(--bg);color:var(--text)}
+a,button{font-family:"DM Sans",sans-serif;cursor:pointer}
+svg{display:inline-block;vertical-align:middle;flex-shrink:0}
+.app{display:flex;min-height:100vh}
+.sidebar{width:var(--sb);background:var(--navy);display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:200;transition:transform .25s ease;overflow-y:auto}
+.main{margin-left:var(--sb);flex:1;display:flex;flex-direction:column;min-height:100vh;min-width:0}
+.page{display:none;flex-direction:column;flex:1}
+.page.active{display:flex}
+.sb-logo{padding:22px 18px 20px;border-bottom:1px solid rgba(255,255,255,0.08);display:flex;align-items:center;gap:12px;flex-shrink:0}
+.sb-logo-icon{width:40px;height:40px;background:var(--sky);border-radius:11px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sb-brand{font-family:"Syne",sans-serif;font-size:16px;font-weight:700;color:#fff;line-height:1.2}
+.sb-brand span{display:block;font-size:9px;color:var(--pale);font-family:"DM Sans",sans-serif;font-weight:400;letter-spacing:2px;text-transform:uppercase;margin-top:2px}
+.sb-sec{padding:16px 14px 6px;font-size:9px;font-weight:700;color:rgba(178,206,226,0.45);letter-spacing:2px;text-transform:uppercase}
+.ni{display:flex;align-items:center;gap:10px;padding:9px 12px;margin:1px 8px;border-radius:10px;color:rgba(255,255,255,0.48);font-size:13px;cursor:pointer;transition:all .15s;border:none;background:transparent;width:calc(100% - 16px);text-align:left}
+.ni svg{color:rgba(255,255,255,0.4)}
+.ni:hover{background:rgba(255,255,255,0.07);color:rgba(255,255,255,0.82)}
+.ni.active{background:rgba(86,159,219,0.18);color:#fff;font-weight:500}
+.ni.active svg{color:var(--sky)}
+.nbadge{margin-left:auto;background:var(--sky);color:#fff;font-size:9px;font-weight:700;padding:2px 7px;border-radius:99px}
+.nbadger{margin-left:auto;background:var(--red);color:#fff;font-size:9px;font-weight:700;padding:2px 7px;border-radius:99px}
+.nnew{margin-left:auto;background:rgba(86,159,219,.25);color:var(--pale);font-size:9px;font-weight:700;padding:2px 7px;border-radius:99px}
+.sb-bot{margin-top:auto;padding:12px 8px;border-top:1px solid rgba(255,255,255,0.08)}
+.sbu{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;cursor:pointer}
+.sbu:hover{background:rgba(255,255,255,0.06)}
+.av{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;flex-shrink:0}
+.av-g{background:linear-gradient(135deg,var(--sky),var(--light))}
+.sb-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:190}
+.topbar{background:#fff;padding:13px 24px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);flex-shrink:0;gap:12px;position:sticky;top:0;z-index:100}
+.tl{display:flex;align-items:center;gap:12px;min-width:0}
+.hbg{display:none;width:36px;height:36px;border:1px solid var(--border);border-radius:9px;background:#fff;cursor:pointer;align-items:center;justify-content:center;flex-shrink:0;color:var(--navy)}
+.pt{font-family:"Syne",sans-serif;font-size:18px;font-weight:700;color:var(--navy);white-space:nowrap}
+.ps{font-size:11px;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tr{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.tbtn{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:8px;border:1px solid var(--border);background:#fff;font-size:12px;color:var(--navy);font-weight:500;cursor:pointer;white-space:nowrap}
+.tbtn:hover{background:var(--bg)}
+.tbtn.prim{background:var(--navy);color:#fff;border-color:var(--navy)}
+.tbtn.prim:hover{background:var(--mid)}
+.nbell{width:36px;height:36px;border-radius:9px;border:1px solid var(--border);background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;flex-shrink:0}
+.ndot{position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--red);border:1.5px solid #fff}
+.lsw{display:flex;gap:2px;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:3px}
+.lo{padding:4px 10px;border-radius:6px;font-size:11px;font-weight:600;color:var(--muted);cursor:pointer}
+.lo.on{background:#fff;color:var(--navy);box-shadow:0 1px 3px rgba(36,50,86,0.1)}
+.content{flex:1;padding:20px 24px;display:flex;flex-direction:column;gap:16px}
+.card{background:#fff;border-radius:14px;border:1px solid var(--border);padding:20px}
+.csm{padding:14px 18px}
+.ct{font-size:13px;font-weight:600;color:var(--navy)}
+.cs{font-size:11px;color:var(--muted);margin-top:2px}
+.ch{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px;gap:10px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.g21{display:grid;grid-template-columns:1.6fr 1fr;gap:16px}
+.col{display:flex;flex-direction:column;gap:16px}
+.mc{background:#fff;border-radius:14px;border:1px solid var(--border);padding:18px;position:relative;overflow:hidden}
+.mc::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;border-radius:14px 14px 0 0}
+.mc-b::before{background:var(--sky)}.mc-g::before{background:var(--green)}.mc-a::before{background:var(--amber)}.mc-p::before{background:var(--purple)}.mc-r::before{background:var(--red)}.mc-m::before{background:var(--mid)}
+.mci{width:40px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;margin-bottom:13px}
+.mc-b .mci{background:rgba(86,159,219,0.12);color:var(--sky)}.mc-g .mci{background:rgba(29,158,117,0.12);color:var(--green)}.mc-a .mci{background:rgba(239,159,39,0.12);color:var(--amber)}.mc-p .mci{background:rgba(127,119,221,0.12);color:var(--purple)}.mc-r .mci{background:rgba(226,75,74,0.12);color:var(--red)}.mc-m .mci{background:rgba(48,71,106,0.12);color:var(--mid)}
+.mv{font-family:"Syne",sans-serif;font-size:30px;font-weight:700;color:var(--navy);line-height:1}
+.ml{font-size:11px;color:var(--muted);margin-top:4px;font-weight:500}
+.mh{font-size:11px;color:var(--muted);margin-top:7px;opacity:.55}
+.pill{padding:3px 10px;border-radius:99px;font-size:11px;font-weight:600;display:inline-flex;align-items:center;gap:4px;line-height:1.5}
+.pg{background:var(--gbg);color:#0F6E56}.pa{background:var(--abg);color:#854F0B}.pr{background:var(--rbg);color:#A32D2D}.pb{background:var(--bbg);color:#185FA5}.pn{background:rgba(36,50,86,0.1);color:var(--navy)}.pgr{background:#F0F0F0;color:#555}.pp{background:rgba(127,119,221,.12);color:#534AB7}
+.tw{overflow-x:auto;width:100%}
+table.t{width:100%;border-collapse:collapse;font-size:12.5px}
+table.t th{text-align:left;padding:9px 14px;color:var(--muted);font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;border-bottom:1px solid var(--border);white-space:nowrap}
+table.t td{padding:11px 14px;color:var(--navy);border-bottom:1px solid rgba(36,50,86,0.04);vertical-align:middle}
+table.t tr:last-child td{border-bottom:none}
+table.t tr:hover td{background:rgba(86,159,219,0.03)}
+.dc{display:flex;align-items:center;gap:10px}
+.sbar{display:flex;align-items:center;gap:7px}
+.str{width:56px;height:5px;background:rgba(36,50,86,0.08);border-radius:99px;overflow:hidden;flex-shrink:0}
+.sfi{height:100%;border-radius:99px}
+.act{display:flex;gap:5px}
+.ab{width:28px;height:28px;border-radius:7px;border:1px solid var(--border);background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--muted)}
+.ab:hover{background:var(--bg);color:var(--navy)}
+.ab.d:hover{background:var(--rbg);color:var(--red);border-color:rgba(226,75,74,.3)}
+.sr{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sinp{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--border);border-radius:9px;padding:8px 14px;flex:1;min-width:200px}
+.sinp input{border:none;outline:none;font-size:13px;color:var(--navy);background:transparent;width:100%}
+.sinp input::placeholder{color:var(--muted);opacity:.5}
+.fb{display:flex;align-items:center;gap:6px;padding:8px 14px;border:1px solid var(--border);border-radius:9px;background:#fff;font-size:13px;color:var(--navy);cursor:pointer}
+.fprow{display:flex;gap:8px;flex-wrap:wrap}
+.fp{padding:5px 14px;border-radius:99px;font-size:12px;font-weight:500;border:1px solid var(--border);background:#fff;color:var(--muted);cursor:pointer}
+.fp.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.pr-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.pr-l{font-size:11px;color:var(--muted);width:90px;flex-shrink:0;display:flex;align-items:center;gap:5px}
+.pr-t{flex:1;height:5px;background:rgba(36,50,86,0.08);border-radius:99px;overflow:hidden}
+.pr-f{height:100%;border-radius:99px;background:var(--sky)}
+.pr-v{font-size:11px;color:var(--muted);min-width:42px;text-align:right}
+.ca{height:155px;display:flex;align-items:flex-end;gap:6px;padding-top:8px}
+.bw{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.bar{width:100%;border-radius:5px 5px 0 0;min-height:2px}
+.bl{font-size:9px;color:var(--muted);opacity:.6}
+.lr{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px}
+.leg{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted)}
+.ld{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.tabbar{display:flex;gap:2px;background:rgba(36,50,86,0.07);border-radius:10px;padding:3px;flex-wrap:wrap}
+.tab{padding:7px 14px;border-radius:8px;font-size:12px;font-weight:500;color:var(--muted);cursor:pointer;white-space:nowrap}
+.tab.on{background:#fff;color:var(--navy);font-weight:600;box-shadow:0 1px 4px rgba(36,50,86,0.1)}
+.fg{margin-bottom:14px}
+.fl{font-size:12px;font-weight:600;color:var(--navy);margin-bottom:5px;display:block}
+.fr2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fi{width:100%;padding:9px 13px;border:1px solid var(--border);border-radius:9px;font-size:13px;color:var(--navy);background:#fff;outline:none}
+.fi:focus{border-color:var(--sky);box-shadow:0 0 0 3px rgba(86,159,219,0.1)}
+.fsfx{display:flex;align-items:center;border:1px solid var(--border);border-radius:9px;overflow:hidden;background:#fff}
+.fsfx:focus-within{border-color:var(--sky);box-shadow:0 0 0 3px rgba(86,159,219,0.1)}
+.fsfx input{flex:1;padding:9px 13px;border:none;font-size:13px;color:var(--navy);background:transparent;outline:none}
+.fsfx span{padding:9px 12px;background:var(--bg);font-size:12px;color:var(--muted);border-left:1px solid var(--border);white-space:nowrap}
+.fsel{width:100%;padding:9px 13px;border:1px solid var(--border);border-radius:9px;font-size:13px;color:var(--navy);background:#fff;outline:none;cursor:pointer}
+.savr{display:flex;justify-content:flex-end;margin-top:14px}
+.bsave{display:inline-flex;align-items:center;gap:7px;padding:9px 22px;background:var(--navy);color:#fff;border:none;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer}
+.bsave:hover{background:var(--mid)}
+.thr{border-radius:12px;padding:16px;margin-bottom:12px}
+.thr-a{background:#FDF8ED;border:1px solid rgba(239,159,39,.2)}
+.thr-r{background:#FDF0F0;border:1px solid rgba(226,75,74,.2)}
+.thr-t{font-size:12px;font-weight:700;margin-bottom:12px}
+.thr-a .thr-t{color:#854F0B}.thr-r .thr-t{color:#A32D2D}
+.cg{display:grid;grid-template-columns:repeat(7,1fr);gap:10px}
+.dco{background:#fff;border-radius:12px;border:1px solid var(--border);display:flex;flex-direction:column;min-height:340px}
+.dco.tod{border:2px solid var(--sky)}
+.dch{padding:11px 12px 9px;border-bottom:1px solid var(--border)}
+.dco.tod .dch{background:rgba(86,159,219,0.07)}
+.dcn{font-size:9px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);opacity:.7}
+.dco.tod .dcn{color:var(--sky);opacity:1}
+.dcnum{font-family:"Syne",sans-serif;font-size:20px;font-weight:700;color:var(--navy);line-height:1;margin-top:2px}
+.dco.tod .dcnum{color:var(--sky)}
+.dcb{flex:1;padding:8px;display:flex;flex-direction:column;gap:5px}
+.dce{flex:1;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--muted);opacity:.3;padding:10px 0}
+.sc{border-radius:8px;padding:7px 9px;border-left:3px solid}
+.scg{background:#E8F8F2;border-color:var(--green)}.sca{background:#FEF7E8;border-color:var(--amber)}.scr{background:#FEECEC;border-color:var(--red)}
+.scn{font-size:11px;font-weight:600;color:var(--navy)}
+.sct{font-size:10px;color:var(--muted);margin-top:2px;display:flex;align-items:center;gap:3px}
+.scv{font-size:10px;color:var(--muted);opacity:.7;margin-top:1px;display:flex;align-items:center;gap:3px}
+.dca{margin:0 8px 8px;padding:6px;border-radius:7px;border:1px dashed rgba(36,50,86,0.15);background:transparent;cursor:pointer;font-size:11px;color:var(--muted);opacity:.4;display:flex;align-items:center;justify-content:center;gap:4px}
+.alc{border-radius:12px;padding:14px 16px;border-left:4px solid;display:flex;gap:13px;align-items:flex-start;margin-bottom:8px}
+.al-i{background:#EAF4FE;border-color:var(--sky)}.al-w{background:#FDF8ED;border-color:var(--amber)}.al-c{background:#FDF0F0;border-color:var(--red)}
+.ali{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.al-i .ali{background:rgba(86,159,219,.15);color:var(--sky)}.al-w .ali{background:rgba(239,159,39,.15);color:var(--amber)}.al-c .ali{background:rgba(226,75,74,.15);color:var(--red)}
+.alt{font-size:13px;font-weight:600;color:var(--navy)}
+.als{font-size:11px;color:var(--muted);margin-top:3px}
+.alm{font-size:10px;color:var(--muted);opacity:.6;margin-top:5px;display:flex;align-items:center;gap:4px}
+.rc{background:#fff;border-radius:14px;border:1px solid var(--border);padding:18px 20px;display:flex;align-items:center;gap:16px;cursor:pointer;transition:all .15s;margin-bottom:0}
+.rc:hover{border-color:var(--sky);box-shadow:0 4px 16px rgba(86,159,219,.1)}
+.ri{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.inc{background:#fff;border-radius:12px;border:1px solid var(--border);padding:14px 16px;display:flex;gap:13px;align-items:flex-start;margin-bottom:8px}
+.is{width:4px;border-radius:99px;align-self:stretch;flex-shrink:0}
+.is-l{background:var(--green)}.is-m{background:var(--amber)}.is-h{background:var(--red)}.is-c{background:var(--purple)}
+.it{font-size:13px;font-weight:600;color:var(--navy)}
+.im{font-size:11px;color:var(--muted);margin-top:3px}
+.itags{display:flex;gap:5px;margin-top:7px;flex-wrap:wrap}
+.itag{padding:2px 8px;border-radius:5px;font-size:10px;font-weight:600;background:var(--bg);color:var(--muted)}
+.pin-box{background:linear-gradient(135deg,var(--navy),var(--mid));border-radius:14px;padding:24px;text-align:center;color:#fff}
+.pin-l{font-size:11px;letter-spacing:2px;text-transform:uppercase;opacity:.6;margin-bottom:8px}
+.pin-d{font-family:"Syne",sans-serif;font-size:52px;font-weight:700;letter-spacing:16px;color:#fff}
+.pin-n{font-size:11px;opacity:.5;margin-top:10px}
+.pileg{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.pirow{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--navy)}
+.pidot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.pipc{margin-left:auto;font-weight:600}
+.str2{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(36,50,86,.05)}
+.str2:last-child{border-bottom:none}
+.srk{font-family:"Syne",sans-serif;font-size:15px;font-weight:700;color:var(--muted);width:24px;flex-shrink:0}
+.sba{height:6px;border-radius:99px;margin-top:4px}
+.flr{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(36,50,86,.05)}
+.flr:last-child{border-bottom:none}
+.vani{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+@media(max-width:1024px){.g4{grid-template-columns:1fr 1fr}.cg{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:900px){.sidebar{transform:translateX(-100%)}.sidebar.open{transform:translateX(0)}.sb-overlay.open{display:block}.main{margin-left:0}.hbg{display:flex}.g4{grid-template-columns:1fr 1fr}.g3{grid-template-columns:1fr 1fr}.g2,.g21{grid-template-columns:1fr}.cg{grid-template-columns:repeat(3,1fr)}.topbar,.content{padding-left:14px;padding-right:14px}.pt{font-size:15px}.lsw,.tbtxt{display:none}}
+@media(max-width:600px){.g4{grid-template-columns:1fr 1fr}.g3{grid-template-columns:1fr}.fr2{grid-template-columns:1fr}.cg{grid-template-columns:repeat(2,1fr)}.tab{padding:6px 10px;font-size:11px}.pin-d{font-size:38px;letter-spacing:10px}}
+@media(max-width:420px){.g4{grid-template-columns:1fr}.cg{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+<svg width="0" height="0" style="position:absolute">
+<defs>
+<symbol id="i-dash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/><line x1="2" y1="20" x2="22" y2="20"/></symbol>
+<symbol id="i-team" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 1 0-16 0"/><path d="M16 15l2 2 4-4"/></symbol>
+<symbol id="i-flow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></symbol>
+<symbol id="i-truck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13" rx="1"/><path d="M16 8h4l3 5v3h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></symbol>
+<symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"/><path d="M21 2l-9.6 9.6"/><path d="M15.5 7.5l3 3"/><path d="M18 5l3 3"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9,12 11,14 15,10"/></symbol>
+<symbol id="i-tool" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></symbol>
+<symbol id="i-report" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></symbol>
+<symbol id="i-set" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+<symbol id="i-out" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></symbol>
+<symbol id="i-srch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></symbol>
+<symbol id="i-flt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="11" y1="18" x2="13" y2="18"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></symbol>
+<symbol id="i-del" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6M9 6V4h6v2"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+<symbol id="i-chk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></symbol>
+<symbol id="i-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></symbol>
+<symbol id="i-ref" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></symbol>
+<symbol id="i-dn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></symbol>
+<symbol id="i-lt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></symbol>
+<symbol id="i-rt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></symbol>
+<symbol id="i-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></symbol>
+<symbol id="i-award" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></symbol>
+<symbol id="i-trend" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></symbol>
+<symbol id="i-pct" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></symbol>
+<symbol id="i-clk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></symbol>
+<symbol id="i-wa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21"/><path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1"/></symbol>
+<symbol id="i-stop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/></symbol>
+<symbol id="i-dl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></symbol>
+<symbol id="i-sch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></symbol>
+</defs>
+</svg>
+<!-- SIDEBAR -->
+<nav class="sidebar" id="sidebar">
+  <div class="sb-logo">
+    <div class="sb-logo-icon"><svg width="22" height="22"><use href="#i-shield"/></svg></div>
+    <div class="sb-brand">ShiftLock <span>Hermes · DSP Platform</span></div>
+  </div>
+  <div class="sb-sec">Principal</div>
+  <button class="ni active" data-pg="dashboard"><svg width="17" height="17"><use href="#i-dash"/></svg> Dashboard</button>
+  <button class="ni" data-pg="conductores"><svg width="17" height="17"><use href="#i-users"/></svg> Conductores <span class="nbadge">4</span></button>
+  <button class="ni" data-pg="horario"><svg width="17" height="17"><use href="#i-cal"/></svg> Horario Semanal</button>
+  <button class="ni" data-pg="analiticas"><svg width="17" height="17"><use href="#i-chart"/></svg> Analíticas</button>
+  <div class="sb-sec">Operaciones</div>
+  <button class="ni" data-pg="equipo"><svg width="17" height="17"><use href="#i-team"/></svg> Equipo</button>
+  <button class="ni" data-pg="flujos"><svg width="17" height="17"><use href="#i-flow"/></svg> Flujos WhatsApp</button>
+  <button class="ni" data-pg="flota"><svg width="17" height="17"><use href="#i-truck"/></svg> Flota</button>
+  <button class="ni" data-pg="llaves"><svg width="17" height="17"><use href="#i-key"/></svg> Control de Llaves</button>
+  <button class="ni" data-pg="alertas"><svg width="17" height="17"><use href="#i-bell"/></svg> Alertas <span class="nbadger">3</span></button>
+  <button class="ni" data-pg="reparaciones"><svg width="17" height="17"><use href="#i-tool"/></svg> Reparaciones</button>
+  <button class="ni" data-pg="safety"><svg width="17" height="17"><use href="#i-shield"/></svg> Safety Hub <span class="nnew">Nuevo</span></button>
+  <div class="sb-sec">Reportes</div>
+  <button class="ni" data-pg="reportes"><svg width="17" height="17"><use href="#i-report"/></svg> Reportes</button>
+  <div class="sb-sec">Configuración</div>
+  <button class="ni" data-pg="configuracion"><svg width="17" height="17"><use href="#i-set"/></svg> Configuración</button>
+  <button class="ni" data-pg="perfil"><svg width="17" height="17"><use href="#i-user"/></svg> Perfil y Seguridad</button>
+  <button class="ni" data-pg="soporte"><svg width="17" height="17"><use href="#i-chat"/></svg> Soporte</button>
+  <div class="sb-bot">
+    <div class="sbu">
+      <div class="av av-g" style="width:34px;height:34px;font-size:11px">SH</div>
+      <div style="min-width:0;flex:1"><div style="font-size:12px;font-weight:500;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">shamaly122022@gmail.com</div><div style="font-size:10px;color:rgba(178,206,226,.6)">pepe srl · Dueño</div></div>
+      <svg width="15" height="15" style="color:rgba(255,255,255,.3);margin-left:auto;flex-shrink:0"><use href="#i-out"/></svg>
+    </div>
+  </div>
+</nav>
+<div class="sb-overlay" id="sbo" onclick="closeSB()"></div>
+
+<!-- MAIN -->
+<div class="main">
+
+<div class="page active" id="pg-dashboard">
+  <div class="topbar">
+    <div class="tl"><button class="hbg" onclick="toggleSB()"><svg width="20" height="20"><use href="#i-menu"/></svg></button><div><div class="pt">Bienvenido de vuelta 👋</div><div class="ps">Resumen de disponibilidad · DHW1 Harlow</div></div></div>
+    <div class="tr"><div class="lsw"><div class="lo on">ES</div><div class="lo">EN</div></div><button class="tbtn"><svg width="14" height="14"><use href="#i-cal"/></svg> <span class="tbtxt">Este mes</span></button><div class="nbell"><svg width="17" height="17"><use href="#i-bell"/></svg><div class="ndot"></div></div></div>
+  </div>
+  <div class="content">
+    <div class="card csm">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px"><span class="ct">Plan Usage</span><span class="pill pb">Plan Básico</span></div>
+      <div class="pr-row"><div class="pr-l"><svg width="13" height="13"><use href="#i-users"/></svg> Drivers</div><div class="pr-t"><div class="pr-f" style="width:4%"></div></div><div class="pr-v">1 / 25</div></div>
+      <div class="pr-row" style="margin-bottom:0"><div class="pr-l"><svg width="13" height="13"><use href="#i-team"/></svg> Supervisores</div><div class="pr-t"><div class="pr-f" style="width:0%;background:var(--light)"></div></div><div class="pr-v">0 / 2</div></div>
+    </div>
+    <div class="g4">
+      <div class="mc mc-b"><div class="mci"><svg width="20" height="20"><use href="#i-users"/></svg></div><div class="mv">4</div><div class="ml">Total Conductores</div><div class="mh">Registrados en el sistema</div></div>
+      <div class="mc mc-g"><div class="mci"><svg width="20" height="20"><use href="#i-chk"/></svg></div><div class="mv">2</div><div class="ml">Conductores Activos</div><div class="mh">1 en pausa · 1 bloqueado</div></div>
+      <div class="mc mc-a"><div class="mci"><svg width="20" height="20"><use href="#i-trend"/></svg></div><div class="mv">72%</div><div class="ml">Score Promedio</div><div class="mh">Confiabilidad del equipo</div></div>
+      <div class="mc mc-p"><div class="mci"><svg width="20" height="20"><use href="#i-award"/></svg></div><div class="mv">2</div><div class="ml">Alto Rendimiento</div><div class="mh">Score mayor o igual a 80</div></div>
+    </div>
+    <div class="g2">
+      <div class="card">
+        <div class="ch"><div><div class="ct">Distribución de Scores</div><div class="cs">Confiabilidad interna del equipo</div></div></div>
+        <div class="ca">
+          <div class="bw"><div class="bar" style="height:25%;background:var(--red)"></div><div class="bl">0-20</div></div>
+          <div class="bw"><div class="bar" style="height:0%;background:#eee"></div><div class="bl">21-40</div></div>
+          <div class="bw"><div class="bar" style="height:25%;background:var(--amber)"></div><div class="bl">41-60</div></div>
+          <div class="bw"><div class="bar" style="height:50%;background:var(--sky)"></div><div class="bl">61-80</div></div>
+          <div class="bw"><div class="bar" style="height:50%;background:var(--green)"></div><div class="bl">81-100</div></div>
+        </div>
+        <div class="lr"><div class="leg"><div class="ld" style="background:var(--red)"></div>Riesgo</div><div class="leg"><div class="ld" style="background:var(--amber)"></div>Medio</div><div class="leg"><div class="ld" style="background:var(--sky)"></div>Bueno</div><div class="leg"><div class="ld" style="background:var(--green)"></div>Excelente</div></div>
+      </div>
+      <div class="card">
+        <div class="ch"><div><div class="ct">Horario — Esta Semana</div><div class="cs">25-31 mayo 2026</div></div></div>
+        <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px">
+          <div style="text-align:center"><div style="font-size:9px;color:var(--muted);text-transform:uppercase;font-weight:700">L</div><div style="font-size:17px;font-weight:700;color:var(--navy);font-family:Syne,sans-serif">25</div><div style="height:4px;background:var(--green);border-radius:3px;margin-top:5px"></div></div>
+          <div style="text-align:center"><div style="font-size:9px;color:var(--muted);text-transform:uppercase;font-weight:700">M</div><div style="font-size:17px;font-weight:700;color:var(--navy);font-family:Syne,sans-serif">26</div><div style="height:4px;background:var(--green);border-radius:3px;margin-top:5px"></div></div>
+          <div style="text-align:center"><div style="font-size:9px;color:var(--muted);text-transform:uppercase;font-weight:700">X</div><div style="font-size:17px;font-weight:700;color:var(--navy);font-family:Syne,sans-serif">27</div><div style="height:4px;background:rgba(36,50,86,.08);border-radius:3px;margin-top:5px"></div></div>
+          <div style="text-align:center;background:rgba(86,159,219,.1);border-radius:8px;padding:3px 2px"><div style="font-size:9px;color:var(--sky);text-transform:uppercase;font-weight:700">J</div><div style="font-size:17px;font-weight:700;color:var(--sky);font-family:Syne,sans-serif">28</div><div style="height:4px;background:var(--amber);border-radius:3px;margin-top:5px"></div></div>
+          <div style="text-align:center"><div style="font-size:9px;color:var(--muted);text-transform:uppercase;font-weight:700">V</div><div style="font-size:17px;font-weight:700;color:var(--navy);font-family:Syne,sans-serif">29</div><div style="height:4px;background:var(--green);border-radius:3px;margin-top:5px"></div></div>
+          <div style="text-align:center"><div style="font-size:9px;color:var(--muted);text-transform:uppercase;font-weight:700">S</div><div style="font-size:17px;font-weight:700;color:var(--navy);font-family:Syne,sans-serif">30</div><div style="height:4px;background:rgba(36,50,86,.08);border-radius:3px;margin-top:5px"></div></div>
+          <div style="text-align:center"><div style="font-size:9px;color:var(--muted);text-transform:uppercase;font-weight:700">D</div><div style="font-size:17px;font-weight:700;color:var(--navy);font-family:Syne,sans-serif">31</div><div style="height:4px;background:rgba(36,50,86,.08);border-radius:3px;margin-top:5px"></div></div>
+        </div>
+        <div class="lr" style="margin-top:14px"><div class="leg"><div class="ld" style="background:var(--green)"></div>Confirmados</div><div class="leg"><div class="ld" style="background:var(--amber)"></div>Pendientes</div></div>
+      </div>
+    </div>
+    <div class="g21">
+      <div class="card" style="padding:0;overflow:hidden">
+        <div class="ch" style="padding:14px 18px;border-bottom:1px solid var(--border);margin-bottom:0">
+          <div><div class="ct">Conductores</div><div class="cs">Score de confiabilidad</div></div>
+          <button class="tbtn" onclick="nav('conductores')">Ver todos</button>
+        </div>
+        <div class="tw"><table class="t"><thead><tr><th>Conductor</th><th>Estado</th><th>Score</th><th>Turnos</th></tr></thead><tbody>
+          <tr><td><div class="dc"><div class="av" style="background:var(--sky)">JR</div><div><div style="font-size:12px;font-weight:500">James Robinson</div><div style="font-size:10px;color:var(--muted)">DL-4821</div></div></div></td><td><span class="pill pg">Activo</span></td><td><div class="sbar"><div class="str"><div class="sfi" style="width:72%;background:var(--sky)"></div></div><span style="font-size:11px;font-weight:600">72</span></div></td><td style="font-size:12px;color:var(--muted)">48</td></tr>
+          <tr><td><div class="dc"><div class="av" style="background:var(--green)">AM</div><div><div style="font-size:12px;font-weight:500">Ali Mohammed</div><div style="font-size:10px;color:var(--muted)">DL-3310</div></div></div></td><td><span class="pill pg">Activo</span></td><td><div class="sbar"><div class="str"><div class="sfi" style="width:88%;background:var(--green)"></div></div><span style="font-size:11px;font-weight:600">88</span></div></td><td style="font-size:12px;color:var(--muted)">62</td></tr>
+          <tr><td><div class="dc"><div class="av" style="background:var(--amber)">SW</div><div><div style="font-size:12px;font-weight:500">Sara Williams</div><div style="font-size:10px;color:var(--muted)">DL-5577</div></div></div></td><td><span class="pill pa">En pausa</span></td><td><div class="sbar"><div class="str"><div class="sfi" style="width:45%;background:var(--amber)"></div></div><span style="font-size:11px;font-weight:600">45</span></div></td><td style="font-size:12px;color:var(--muted)">30</td></tr>
+          <tr><td><div class="dc"><div class="av" style="background:var(--red)">TC</div><div><div style="font-size:12px;font-weight:500">Tom Clarke</div><div style="font-size:10px;color:var(--muted)">DL-2204</div></div></div></td><td><span class="pill pr">Bloqueado</span></td><td><div class="sbar"><div class="str"><div class="sfi" style="width:22%;background:var(--red)"></div></div><span style="font-size:11px;font-weight:600">22</span></div></td><td style="font-size:12px;color:var(--muted)">18</td></tr>
+        </tbody></table></div>
+      </div>
+      <div class="col">
+        <div class="card" style="padding:0;overflow:hidden">
+          <div style="padding:12px 16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center"><div class="ct">Flota · DHW1</div><button class="tbtn" onclick="nav('flota')">Ver</button></div>
+          <div style="padding:8px 14px">
+            <div class="flr"><div class="vani" style="background:rgba(29,158,117,.1);color:var(--green)"><svg width="16" height="16"><use href="#i-truck"/></svg></div><div style="flex:1"><div style="font-size:12px;font-weight:600">YC23 ABC</div><div style="font-size:10px;color:var(--muted)">Transit L2</div></div><span class="pill pg">Activa</span></div>
+            <div class="flr"><div class="vani" style="background:rgba(239,159,39,.1);color:var(--amber)"><svg width="16" height="16"><use href="#i-truck"/></svg></div><div style="flex:1"><div style="font-size:12px;font-weight:600">SN71 DEF</div><div style="font-size:10px;color:var(--muted)">Transit L1</div></div><span class="pill pa">Inspección</span></div>
+            <div class="flr"><div class="vani" style="background:rgba(226,75,74,.1);color:var(--red)"><svg width="16" height="16"><use href="#i-truck"/></svg></div><div style="flex:1"><div style="font-size:12px;font-weight:600">KL19 GHJ</div><div style="font-size:10px;color:var(--muted)">Transit L2</div></div><span class="pill pr">No apta</span></div>
+            <div class="flr"><div class="vani" style="background:rgba(29,158,117,.1);color:var(--green)"><svg width="16" height="16"><use href="#i-truck"/></svg></div><div style="flex:1"><div style="font-size:12px;font-weight:600">MX22 PLQ</div><div style="font-size:10px;color:var(--muted)">Sprinter L3</div></div><span class="pill pg">Activa</span></div>
+          </div>
+        </div>
+        <div class="card csm">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px"><div class="ct">Alertas activas</div><button class="tbtn" onclick="nav('alertas')">Ver</button></div>
+          <div class="alc al-c"><div class="ali"><svg width="16" height="16"><use href="#i-warn"/></svg></div><div><div class="alt">Tom Clarke — Score critico</div><div class="als">Score 22 · Requiere intervencion</div></div></div>
+          <div class="alc al-w" style="margin-bottom:0"><div class="ali"><svg width="16" height="16"><use href="#i-clk"/></svg></div><div><div class="alt">KL19 GHJ — Inspeccion pendiente</div><div class="als">Dano en techo sin resolver</div></div></div>
+        </div>
+      </div>
+    </div>
+    <div style="font-size:11px;color:var(--muted);opacity:.6;padding:0 2px"><svg width="12" height="12"><use href="#i-info"/></svg> Los scores de confiabilidad son internos. El conductor nunca los ve.</div>
+  </div>
+</div>
+
+<div class="page" id="pg-conductores">
+<div class="topbar"><div class="tl"><button class="hbg" onclick="toggleSB()"><svg width="20" height="20"><use href="#i-menu"/></svg></button><div><div class="pt">Conductores</div><div class="ps">Gestion, scoring y disponibilidad de drivers</div></div></div><div class="tr"><button class="tbtn prim"><svg width="14" height="14"><use href="#i-up"/></svg> Nuevo Conductor</button></div></div>
+  <div class="content">
+    <div class="sr"><div class="sinp"><svg width="16" height="16"><use href="#i-srch"/></svg><input placeholder="Buscar por nombre, telefono o licencia..."></div><div class="fb"><svg width="15" height="15"><use href="#i-flt"/></svg> Filtros</div></div>
+    <div class="fprow"><div class="fp on">Todos: 4</div><div class="fp">Activo: 2</div><div class="fp">En pausa: 1</div><div class="fp">Bloqueado: 1</div></div>
+    <div class="card" style="padding:0;overflow:hidden">
+      <div class="tw"><table class="t"><thead><tr><th>Conductor</th><th>Telefono</th><th>Licencia</th><th>Estado</th><th>Score</th><th>Turnos</th><th>Ultimos 30d</th><th>Acciones</th></tr></thead><tbody>
+        <tr><td><div class="dc"><div class="av" style="background:var(--sky)">JR</div><div><div style="font-size:12px;font-weight:500">James Robinson</div><div style="font-size:10px;color:var(--muted)">Desde 21/05/2026</div></div></div></td><td style="font-size:11px;color:var(--muted)">+44 7700 900142</td><td style="font-size:12px">DL-4821</td><td><span class="pill pg">Activo</span></td><td><div class="sbar"><div class="str"><div class="sfi" style="width:72%;background:var(--sky)"></div></div><b style="font-size:11px">72</b></div></td><td style="font-size:12px;color:var(--muted)">48</td><td><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="pill pg">38 confirm.</span> <span class="pill pr">2 cancel.</span></div></td><td><div class="act"><div class="ab"><svg width="13" height="13"><use href="#i-eye"/></svg></div><div class="ab"><svg width="13" height="13"><use href="#i-edit"/></svg></div><div class="ab d"><svg width="13" height="13"><use href="#i-del"/></svg></div></div></td></tr>
+        <tr><td><div class="dc"><div class="av" style="background:var(--green)">AM</div><div><div style="font-size:12px;font-weight:500">Ali Mohammed</div><div style="font-size:10px;color:var(--muted)">Desde 15/05/2026</div></div></div></td><td style="font-size:11px;color:var(--muted)">+44 7700 900287</td><td style="font-size:12px">DL-3310</td><td><span class="pill pg">Activo</span></td><td><div class="sbar"><div class="str"><div class="sfi" style="width:88%;background:var(--green)"></div></div><b style="font-size:11px">88</b></div></td><td style="font-size:12px;color:var(--muted)">62</td><td><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="pill pg">60 confirm.</span> <span class="pill pgr">0 cancel.</span></div></td><td><div class="act"><div class="ab"><svg width="13" height="13"><use href="#i-eye"/></svg></div><div class="ab"><svg width="13" height="13"><use href="#i-edit"/></svg></div><div class="ab d"><svg width="13" height="13"><use href="#i-del"/></svg></div></div></td></tr>
+        <tr><td><div class="dc"><div class="av" style="background:var(--amber)">SW</div><div><div style="font-size:12px;font-weight:500">Sara Williams</div><div style="font-size:10px;color:var(--muted)">Desde 10/04/2026</div></div></div></td><td style="font-size:11px;color:var(--muted)">+44 7700 900553</td><td style="font-size:12px">DL-5577</td><td><span class="pill pa">En pausa · 7d</span></td><td><div class="sbar"><div class="str"><div class="sfi" style="width:45%;background:var(--amber)"></div></div><b style="font-size:11px">45</b></div></td><td style="font-size:12px;color:var(--muted)">30</td><td><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="pill pg">22 confirm.</span> <span class="pill pa">4 cancel.</span></div></td><td><div class="act"><div class="ab"><svg width="13" height="13"><use href="#i-eye"/></svg></div><div class="ab"><svg width="13" height="13"><use href="#i-edit"/></svg></div><div class="ab d"><svg width="13" height="13"><use href="#i-del"/></svg></div></div></td></tr>
+        <tr><td><div class="dc"><div class="av" style="background:var(--red)">TC</div><div><div style="font-size:12px;font-weight:500">Tom Clarke</div><div style="font-size:10px;color:var(--muted)">Desde 02/03/2026</div></div></div></td><td style="font-size:11px;color:var(--muted)">+44 7700 900891</td><td style="font-size:12px">DL-2204</td><td><span class="pill pr">Bloqueado · 14d</span></td><td><div class="sbar"><div class="str"><div class="sfi" style="width:22%;background:var(--red)"></div></div><b style="font-size:11px">22</b></div></td><td style="font-size:12px;color:var(--muted)">18</td><td><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="pill pg">10 confirm.</span> <span class="pill pr">5 no-show</span></div></td><td><div class="act"><div class="ab"><svg width="13" height="13"><use href="#i-eye"/></svg></div><div class="ab"><svg width="13" height="13"><use href="#i-edit"/></svg></div><div class="ab d"><svg width="13" height="13"><use href="#i-del"/></svg></div></div></td></tr>
+      </tbody></table></div>
+    </div>
+    <div style="font-size:11px;color:var(--muted);opacity:.65;padding:0 2px"><svg width="12" height="12"><use href="#i-lock"/></svg> Scores visibles solo para managers internos — nunca para conductores (DSP_Sistema_Completo §6)</div>
+  </div>
+</div>
+
+<div class="page" id="pg-horario">
+<div class="topbar"><div class="tl"><button class="hbg" onclick="toggleSB()"><svg width="20" height="20"><use href="#i-menu"/></svg></button><div><div class="pt">Horario Semanal</div><div class="ps">Gestion de turnos y disponibilidad</div></div></div><div class="tr"><button class="tbtn"><svg width="14" height="14"><use href="#i-lt"/></svg></button><button class="tbtn"><svg width="14" height="14"><use href="#i-cal"/></svg> Hoy</button><button class="tbtn"><svg width="14" height="14"><use href="#i-rt"/></svg></button></div></div>
+  <div class="content">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+      <div style="font-family:Syne,sans-serif;font-size:16px;font-weight:700;color:var(--navy)">25 Mayo — 31 Mayo, 2026</div>
+      <div class="lr"><div class="leg"><div class="ld" style="background:var(--green)"></div>3 confirmados</div><div class="leg"><div class="ld" style="background:var(--amber)"></div>1 pendiente</div></div>
+    </div>
+    <div class="cg">
+      <div class="dco"><div class="dch"><div class="dcn">Lunes</div><div class="dcnum">25</div></div><div class="dcb"><div class="sc scg"><div class="scn">James R.</div><div class="sct"><svg width="9" height="9"><use href="#i-clk"/></svg> 07:00-17:00</div><div class="scv"><svg width="9" height="9"><use href="#i-truck"/></svg> YC23 ABC</div></div><div class="sc sca"><div class="scn">Ali M.</div><div class="sct"><svg width="9" height="9"><use href="#i-clk"/></svg> 08:00-18:00</div><div class="scv"><svg width="9" height="9"><use href="#i-truck"/></svg> MX22 PLQ</div></div></div><button class="dca"><svg width="11" height="11"><use href="#i-plus"/></svg> Agregar</button></div>
+      <div class="dco"><div class="dch"><div class="dcn">Martes</div><div class="dcnum">26</div></div><div class="dcb"><div class="sc scg"><div class="scn">James R.</div><div class="sct"><svg width="9" height="9"><use href="#i-clk"/></svg> 07:00-17:00</div><div class="scv"><svg width="9" height="9"><use href="#i-truck"/></svg> YC23 ABC</div></div><div class="dce">Sin mas turnos</div></div><button class="dca"><svg width="11" height="11"><use href="#i-plus"/></svg> Agregar</button></div>
+      <div class="dco"><div class="dch"><div class="dcn">Miercoles</div><div class="dcnum">27</div></div><div class="dcb"><div class="dce">Sin turnos</div></div><button class="dca"><svg width="11" height="11"><use href="#i-plus"/></svg> Agregar</button></div>
+      <div class="dco tod"><div class="dch"><div class="dcn">Jueves</div><div class="dcnum">28</div></div><div class="dcb"><div class="sc sca"><div class="scn">Sara W.</div><div class="sct"><svg width="9" height="9"><use href="#i-clk"/></svg> 09:00-19:00</div><div class="scv"><svg width="9" height="9"><use href="#i-truck"/></svg> SN71 DEF</div></div></div><button class="dca"><svg width="11" height="11"><use href="#i-plus"/></svg> Agregar</button></div>
+      <div class="dco"><div class="dch"><div class="dcn">Viernes</div><div class="dcnum">29</div></div><div class="dcb"><div class="sc scg"><div class="scn">Ali M.</div><div class="sct"><svg width="9" height="9"><use href="#i-clk"/></svg> 07:00-17:00</div><div class="scv"><svg width="9" height="9"><use href="#i-truck"/></svg> MX22 PLQ</div></div><div class="sc scg"><div class="scn">James R.</div><div class="sct"><svg width="9" height="9"><use href="#i-clk"/></svg> 07:00-17:00</div><div class="scv"><svg width="9" height="9"><use href="#i-truck"/></svg> YC23 ABC</div></div></div><button class="dca"><svg width="11" height="11"><use href="#i-plus"/></svg> Agregar</button></div>
+      <div class="dco"><div class="dch"><div class="dcn">Sabado</div><div class="dcnum">30</div></div><div class="dcb"><div class="dce">Sin turnos</div></div><button class="dca"><svg width="11" height="11"><use href="#i-plus"/></svg> Agregar</button></div>
+      <div class="dco"><div class="dch"><div class="dcn">Domingo</div><div class="dcnum">31</div></div><div class="dcb"><div class="dce">Sin turnos</div></div><button class="dca"><svg width="11" height="11"><use href="#i-plus"/></svg> Agregar</button></div>
+    </div>
+  </div>
+</div>
+
+<div class="page" id="pg-analiticas">
+<div class="topbar"><div class="tl"><button class="hbg" onclick="toggleSB()"><svg width="20" height="20"><use href="#i-menu"/></svg></button><div><div class="pt">Analiticas</div><div class="ps">Estadisticas detalladas del sistema</div></div></div><div class="tr"><button class="tbtn"><svg width="14" height="14"><use href="#i-cal"/></svg> Este mes</button></div></div>
+  <div class="content">
+    <div class="g4">
+      <div class="mc mc-g"><div class="mci"><svg width="20" height="20"><use href="#i-chk"/></svg></div><div class="mv">148</div><div class="ml">Turnos Confirmados</div></div>
+      <div class="mc mc-a"><div class="mci"><svg width="20" height="20"><use href="#i-clk"/></svg></div><div class="mv">12</div><div class="ml">Cancelaciones</div></div>
+      <div class="mc mc-r"><div class="mci"><svg width="20" height="20"><use href="#i-warn"/></svg></div><div class="mv">5</div><div class="ml">Sin Respuesta</div></div>
+      <div class="mc mc-b"><div class="mci"><svg width="20" height="20"><use href="#i-pct"/></svg></div><div class="mv">91%</div><div class="ml">Tasa de Exito</div></div>
+    </div>
+    <div class="g2">
+      <div class="card">
+        <div class="ch"><div><div class="ct">Distribucion de Scores</div><div class="cs">Confiabilidad — 4 conductores</div></div></div>
+        <div class="ca">
+          <div class="bw"><div class="bar" style="height:25%;background:var(--red)"></div><div class="bl">0-20</div></div>
+          <div class="bw"><div class="bar" style="height:0%;background:#eee"></div><div class="bl">21-40</div></div>
+          <div class="bw"><div class="bar" style="height:25%;background:var(--amber)"></div><div class="bl">41-60</div></div>
+          <div class="bw"><div class="bar" style="height:25%;background:var(--sky)"></div><div class="bl">61-80</div></div>
+          <div class="bw"><div class="bar" style="height:25%;background:var(--green)"></div><div class="bl">81-100</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ch"><div><div class="ct">Estado de Conductores</div><div class="cs">Distribucion actual</div></div></div>
+        <div style="display:flex;justify-content:center;padding:8px 0">
+          <svg viewBox="0 0 120 120" width="110" height="110"><circle cx="60" cy="60" r="44" fill="none" stroke="#f0f4f8" stroke-width="18"/><circle cx="60" cy="60" r="44" fill="none" stroke="#1D9E75" stroke-width="18" stroke-dasharray="69 208" stroke-dashoffset="0" transform="rotate(-90 60 60)"/><circle cx="60" cy="60" r="44" fill="none" stroke="#EF9F27" stroke-width="18" stroke-dasharray="70 208" stroke-dashoffset="-69" transform="rotate(-90 60 60)"/><circle cx="60" cy="60" r="44" fill="none" stroke="#E24B4A" stroke-width="18" stroke-dasharray="69 208" stroke-dashoffset="-139" transform="rotate(-90 60 60)"/><text x="60" y="55" text-anchor="middle" font-size="18" font-weight="700" fill="#243256" font-family="Syne,sans-serif">4</text><text x="60" y="69" text-anchor="middle" font-size="9" fill="#5a6a8a">drivers</text></svg>
+        </div>
+        <div class="pileg"><div class="pirow"><div class="pidot" style="background:var(--green)"></div>Activos<div class="pipc">50%</div></div><div class="pirow"><div class="pidot" style="background:var(--amber)"></div>En pausa<div class="pipc">25%</div></div><div class="pirow"><div class="pidot" style="background:var(--red)"></div>Bloqueados<div class="pipc">25%</div></div></div>
+      </div>
+    </div>
+    <div class="g2">
+      <div class="card">
+        <div class="ch"><div><div class="ct">Estado de Turnos</div><div class="cs">Distribucion este mes</div></div></div>
+        <div style="display:flex;flex-direction:column;gap:10px;margin-top:4px">
+          <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span>Confirmado</span><b>148</b></div><div style="height:8px;background:rgba(36,50,86,.08);border-radius:99px"><div style="height:100%;width:91%;background:var(--green);border-radius:99px"></div></div></div>
+          <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span>Pendiente</span><b>8</b></div><div style="height:8px;background:rgba(36,50,86,.08);border-radius:99px"><div style="height:100%;width:5%;background:var(--amber);border-radius:99px"></div></div></div>
+          <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span>Cancelado</span><b>12</b></div><div style="height:8px;background:rgba(36,50,86,.08);border-radius:99px"><div style="height:100%;width:7%;background:var(--red);border-radius:99px"></div></div></div>
+          <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span>Sin respuesta</span><b>5</b></div><div style="height:8px;background:rgba(36,50,86,.08);border-radius:99px"><div style="height:100%;width:3%;background:var(--muted);border-radius:99px;opacity:.5"></div></div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ch"><div><div class="ct">Top Conductores</div><div class="cs">Por score de confiabilidad</div></div></div>
+        <div>
+          <div class="str2"><div class="srk">1</div><div style="flex:1"><div style="font-size:12px;font-weight:500">Ali Mohammed</div><div class="sba" style="width:88%;background:var(--green)"></div></div><span style="font-size:13px;font-weight:700;color:var(--green)">88</span></div>
+          <div class="str2"><div class="srk">2</div><div style="flex:1"><div style="font-size:12px;font-weight:500">James Robinson</div><div class="sba" style="width:72%;background:var(--sky)"></div></div><span style="font-size:13px;font-weight:700;color:var(--sky)">72</span></div>
+          <div class="str2"><div class="srk">3</div><div style="flex:1"><div style="font-size:12px;font-weight:500">Sara Williams</div><div class="sba" style="width:45%;background:var(--amber)"></div></div><span style="font-size:13px;font-weight:700;color:var(--amber)">45</span></div>
+          <div class="str2"><div class="srk">4</div><div style="flex:1"><div style="font-size:12px;font-weight:500">Tom Clarke</div><div class="sba" style="width:22%;background:var(--red)"></div></div><span style="font-size:13px;font-weight:700;color:var(--red)">22</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="page" id="pg-equipo">
+<div class="topbar"><div class="tl"><button class="hbg" onclick="toggleSB()"><svg width="20" height="20"><use href="#i-menu"/></svg></button><div><div class="pt">Equipo</div><div class="ps">Invita y gestiona los miembros internos</div></div></div><div class="tr"><button class="tbtn prim"><svg width="14" height="14"><use href="#i-up"/></svg> Invitar Usuario</button></div></div>
+  <div class="content">
+    <div class="sr"><div class="sinp"><svg width="16" height="16"><use href="#i-srch"/></svg><input placeholder="Buscar miembros..."></div></div>
+    <div class="fprow"><div class="fp on">Todos: 1</div><div class="fp">Dueno: 1</div><div class="fp">Admin: 0</div><div class="fp">Manager: 0</div></div>
+    <div class="card" style="padding:0;overflow:hidden">
+      <div class="tw"><table class="t"><thead><tr><th>Miembro</th><th>Rol</th><th>Estado</th><th>Ingreso</th><th>Acciones</th></tr></thead><tbody>
+        <tr><td><div class="dc"><div class="av av-g" style="width:38px;height:38px;font-size:12px">SH</div><div><div style="font-size:13px;font-weight:500">shamaly122022@gmail.com</div><div style="font-size:11px;color:var(--muted)">pedro perez</div></div></div></td><td><span class="pill pn">Dueno de empresa</span></td><td><span class="pill pg">Activo</span></td><td style="font-size:12px;color:var(--muted)">21/05/2026</td><td><div class="act"><div class="ab"><svg width="13" height="13"><use href="#i-edit"/></svg></div></div></td></tr>
+      </tbody></table></div>
+    </div>
+  </div>
+</div>
+
+<div class="page" id="pg-flujos">
+<div class="topbar"><div class="tl"><button class="hbg" onclick="toggleSB()"><svg width="20" height="20"><use href="#i-menu"/></svg></button><div><div class="pt">Flujos WhatsApp</div><div class="ps">Automatizacion de notificaciones y bot de conductores</div></div></div><div class="tr"><button class="tbtn prim"><svg width="14" height="14"><use href="#i-plus"/></svg> Nuevo Flujo</button></div></div>
+  <div class="content">
+    <div style="background:rgba(86,159,219,.07);border:1px solid rgba(86,159,219,.2);border-radius:12px;padding:14px 16px;display:flex;align-items:center;gap:10px">
+      <svg width="18" height="18" style="color:var(--sky);flex-shrink:0"><use href="#i-info"/></svg>
+      <div style="font-size:12px;color:var(--navy)">El bot no sanciona automaticamente. Solo informa, registra y escala a managers. Toda decision disciplinaria la toma un humano. (DSP §1 — Principio Fundamental)</div>
+    </div>
+    <div class="g2">
+      <div class="card" style="display:flex;align-items:center;gap:14px;cursor:pointer"><div style="width:46px;height:46px;border-radius:12px;background:var(--gbg);display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--green)"><svg width="22" height="22"><use href="#i-chk"/></svg></div><div style="flex:1"><div class="ct">Confirmacion de Turno</div><div class="cs" style="margin-top:4px">Notifica 24h antes · SI/NO + motivo · Escalada a managers si sin respuesta 2h15</div><div style="margin-top:8px;display:flex;gap:6px"><span class="pill pg">Activo</span> <span class="pill pb">3 templates</span> <span class="pill pgr">20:00 diario</span></div></div><svg width="14" height="14" style="color:var(--muted);opacity:.4;flex-shrink:0"><use href="#i-rt"/></svg></div>
+      <div class="card" style="display:flex;align-items:center;gap:14px;cursor:pointer"><div style="width:46px;height:46px;border-radius:12px;background:var(--bbg);display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--sky)"><svg width="22" height="22"><use href="#i-clk"/></svg></div><div style="flex:1"><div class="ct">Confirmacion de Llegada</div><div class="cs" style="margin-top:4px">2h antes del turno · A tiempo / Retraso (minutos) / Emergencia</div><div style="margin-top:8px;display:flex;gap:6px"><span class="pill pg">Activo</span> <span class="pill pgr">T-2h del turno</span></div></div><svg width="14" height="14" style="color:var(--muted);opacity:.4;flex-shrink:0"><use href="#i-rt"/></svg></div>
+      <div class="card" style="display:flex;align-items:center;gap:14px;cursor:pointer"><div style="width:46px;height:46px;border-radius:12px;background:var(--abg);display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--amber)"><svg width="22" height="22"><use href="#i-warn"/></svg></div><div style="flex:1"><div class="ct">Control de Emergencia</div><div class="cs" style="margin-top:4px">Con boton visible (score &gt;= 65) o silenciosamente bloqueado (score &lt; 65). Conductor nunca ve el bloqueo.</div><div style="margin-top:8px;display:flex;gap:6px"><span class="pill pg">Activo</span> <span class="pill pgr">Score threshold: 65</span></div></div><svg width="14" height="14" style="color:var(--muted);opacity:.4;flex-shrink:0"><use href="#i-rt"/></svg></div>
+      <div class="card" style="display:flex;align-items:center;gap:14px;cursor:pointer"><div style="width:46px;height:46px;border-radius:12px;background:rgba(36,50,86,.07);display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--mid)"><svg width="22" height="22"><use href="#i-key"/></svg></div><div style="flex:1"><div class="ct">Control de Llaves (PIN)</div><div class="cs" style="margin-top:4px">Validacion PIN diario via WhatsApp · Ventana 19:00-22:00 · Prueba de presencia fisica</div><div style="margin-top:8px;display:flex;gap:6px"><span class="pill pg">Activo</span> <span class="pill pgr">PIN diario 00:00</span></div></div><svg width="14" height="14" style="color:var(--muted);opacity:.4;flex-shrink:0"><use href="#i-rt"/></svg></div>
+    </div>
+  </div>
+</div>
+
+<div class="page" id="pg-flota">
+<div class="topbar"><div class="tl"><button class="hbg" onclick="toggleSB()"><svg width="20" height="20"><use href="#i-menu"/></svg></button><div><div class="pt">Flota</div><div class="ps">Vans, asignaciones y estado operativo · DHW1 Harlow</div></div></div><div class="tr"><button class="tbtn prim"><svg width="14" height="14"><use href="#i-plus"/></svg> Nueva Van</button></div></div>
+  <div class="content">
+    <div class="g4">
+      <div class="mc mc-g"><div class="mci"><svg width="20" height="20"><use href="#i-truck"/></svg></div><div class="mv">2</div><div class="ml">En Ruta</div></div>
+      <div class="mc mc-a"><div class="mci"><svg width="20" height="20"><use href="#i-tool"/></svg></div><div class="mv">1</div><div class="ml">En Inspeccion</div></div>
+      <div class="mc mc-r"><div class="mci"><svg width="20" height="20"><use href="#i-warn"/></svg></div><div class="mv">1</div><div class="ml">No Apta</div></div>
+      <div class="mc mc-b"><div class="mci"><svg width="20" height="20"><use href="#i-truck"/></svg></div><div class="mv">4</div><div class="ml">Total Vans</div></div>
+    </div>
+    <div class="card" style="padding:0;overflow:hidden">
+      <div class="tw"><table class="t"><thead><tr><th></th><th>Placa</th><th>Modelo</th><th>Estado</th><th>Estacion</th><th>Ultima Asignacion</th><th>Acciones</th></tr></thead><tbody>
+        <tr><td><div class="vani" style="background:rgba(29,158,117,.1);color:var(--green)"><svg width="18" height="18"><use href="#i-truck"/></svg></div></td><td style="font-weight:600">YC23 ABC</td><td style="font-size:12px">Transit Custom L2</td><td><span class="pill pg">Operativa</span></td><td style="font-size:12px">DSP1 Harlow</td><td><div style="font-size:12px;font-weight:500">Ali M.</div><div style="font-size:11px;color:var(--sky)">En ruta</div></td><td><div class="act"><div class="ab"><svg width="13" height="13"><use href="#i-edit"/></svg></div><div class="ab d"><svg width="13" height="13"><use href="#i-del"/></svg></div></div></td></tr>
+        <tr><td><div class="vani" style="background:rgba(239,159,39,.1);color:var(--amber)"><svg width="18" height="18"><use href="#i-truck"/></svg></div></td><td style="font-weight:600">SN71 DEF</td><td style="font-size:12px">Transit Custom L1</td><td><span class="pill pa">Inspeccion</span></td><td style="font-size:12px">DSP1 Harlow</td><td><div style="font-size:12px">—</div></td><td><div class="act"><div class="ab"><svg width="13" height="13"><use href="#i-edit"/></svg></div><div class="ab d"><svg width="13" height="13"><use href="#i-del"/></svg></div></div></td></tr>
+        <tr><td><div class="vani" style="background:rgba(226,75,74,.1);color:var(--red)"><svg width="18" height="18"><use href="#i-truck"/></svg></div></td><td style="font-weight:600">KL19 GHJ</td><td style="font-size:12px">Transit Custom L2</td><td><span class="pill pr">No apta</span></td><td style="font-size:12px">DSP1 Harlow</td><td><div style="font-size:12px;color:var(--red)">Bloqueada</div></td><td><div class="act"><div class="ab"><svg width="13" height="13"><use href="#i-edit"/></svg></div><div class="ab d"><svg width="13" height="13"><use href="#i-del"/></svg></div></div></td></tr>
+        <tr><td><div class="vani" style="background:rgba(29,158,117,.1);color:var(--green)"><svg width="18" height="18"><use href="#i-truck"/></svg></div></td><td style="font-weight:600">MX22 PLQ</td><td style="font-size:12px">Sprinter L3H2</td><td><span class="pill pg">Operativa</span></td><td style="font-size:12px">DSP1 Harlow</td><td><div style="font-size:12px;font-weight:500">James R.</div><div style="font-size:11px;color:var(--sky)">En ruta</div></td><td><div class="act"><div class="ab"><svg width="13" height="13"><use href="#i-edit"/></svg></div><div class="ab d"><svg width="13" height="13"><use href="#i-del"/></svg></div></div></td></tr>
+      </tbody></table></div>
+    </div>
+  </div>
+</div>
+
+<div class="page" id="pg-llaves">
+<div class="topbar"><div class="tl"><button class="hbg" onclick="toggleSB()"><svg width="20" height="20"><use href="#i-menu"/></svg></button><div><div class="pt">Control de Llaves</div><div class="ps">PIN diario · Registro de devoluciones · Ventana 19:00-22:00</div></div></div><div class="tr"><button class="tbtn"><svg width="14" height="14"><use href="#i-ref"/></svg> Actualizar</button></div></div>
+  <div class="content">
+    <div class="g2" style="align-items:start">
+      <div class="col">
+        <div class="pin-box">
+          <div class="pin-l">PIN del dia · DHW1 Harlow</div>
+          <div class="pin-d">7342</div>
+          <div class="pin-n">Generado a las 00:00 · Valido hasta 22:00</div>
+          <div style="margin-top:16px;display:flex;gap:8px;justify-content:center">
+            <span class="pill" style="background:rgba(86,159,219,.2);color:var(--pale);font-size:11px">Ventana: 19:00 - 22:00</span>
+            <span class="pill" style="background:rgba(29,158,117,.2);color:#9FE1CB;font-size:11px">Abierta</span>
+          </div>
+          <div style="margin-top:16px;font-size:11px;opacity:.45;line-height:1.6">El conductor ve el PIN fisicamente en el locker. Lo escribe en WhatsApp.<br>El sistema valida: PIN correcto + dentro de ventana horaria + no duplicado.</div>
+        </div>
+        <div class="g2" style="gap:10px">
+          <div class="mc mc-g"><div class="mci"><svg width="20" height="20"><use href="#i-chk"/></svg></div><div class="mv">3</div><div class="ml">Llaves devueltas</div><div class="mh">De 4 conductores</div></div>
+          <div class="mc mc-r"><div class="mci"><svg width="20" height="20"><use href="#i-warn"/></svg></div><div class="mv">1</div><div class="ml">Sin devolucion</div><div class="mh">Tom Clarke</div></div>
+        </div>
+      </div>
+      <div class="card" style="padding:0;overflow:hidden">
+        <div style="padding:14px 18px;border-bottom:1px solid var(--border)"><div class="ct">Registro de Devoluciones — Hoy 28/05/2026</div></div>
+        <div class="tw"><table class="t"><thead><tr><th>Conductor</th><th>Van</th><th>Locker</th><th>PIN</th><th>Hora</th><th>Estado</th></tr></thead><tbody>
+          <tr><td><div class="dc"><div class="av" style="background:var(--green)">AM</div><span style="font-size:12px;font-weight:500">Ali Mohammed</span></div></td><td style="font-size:12px">MX22 PLQ</td><td style="font-size:12px">LOCKER_A</td><td style="font-size:12px;font-family:monospace;font-weight:600">7342</td><td style="font-size:12px;color:var(--muted)">20:14</td><td><span class="pill pg">Registrada</span></td></tr>
+          <tr><td><div class="dc"><div class="av" style="background:var(--sky)">JR</div><span style="font-size:12px;font-weight:500">James Robinson</span></div></td><td style="font-size:12px">YC23 ABC</td><td style="font-size:12px">LOCKER_B</td><td style="font-size:12px;font-family:monospace;font-weight:600">7342</td><td style="font-size:12px;color:var(--muted)">20:42</td><td><span class="pill pg">Registrada</span></td></tr>
+          <tr><td><div class="dc"><div class="av" style="background:var(--amber)">SW</div><span style="font-size:12px;font-weight:500">Sara Williams</span></div></td><td style="font-size:12px">SN71 DEF</td><td style="font-size:12px">LOCKER_A</td><td style="font-size:12px;font-family:monospace;font-weight:600">7342</td><td style="font-size:12px;color:var(--muted)">21:05</td><td><span class="pill pg">Registrada</span></td></tr>
+          <tr><td><div class="dc"><div class="av" style="background:var(--red)">TC</div><span style="font-size:12px;font-weight:500">Tom Clarke</span></div></td><td style="font-size:12px">KL19 GHJ</td><td style="font-size:12px">—</td><td style="font-size:12px;color:var(--muted)">—</td><td style="font-size:12px;color:var(--muted)">—</td><td><span class="pill pr">Pendiente</span></td></tr>
+        </tbody></table></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="page" id="pg-alertas">
+<div class="topbar"><div class="tl"><button class="hbg" onclick="toggleSB()"><svg width="20" height="20"><use href="#i-menu"/></svg></button><div><div class="pt">Alertas</div><div class="ps">Panel de alertas activas · 3 pendientes de resolucion</div></div></div><div class="tr"><button class="tbtn"><svg width="14" height="14"><use href="#i-chk"/></svg> Marcar leidas</button></div></div>
+  <div class="content">
+    <div class="g4">
+      <div class="mc mc-r"><div class="mci"><svg width="20" height="20"><use href="#i-warn"/></svg></div><div class="mv">1</div><div class="ml">Criticas</div></div>
+      <div class="mc mc-a"><div class="mci"><svg width="20" height="20"><use href="#i-warn"/></svg></div><div class="mv">2</div><div class="ml">Warnings</div></div>
+      <div class="mc mc-b"><div class="mci"><svg width="20" height="20"><use href="#i-info"/></svg></div><div class="mv">0</div><div class="ml">Informativas</div></div>
+      <div class="mc mc-g"><div class="mci"><svg width="20" height="20"><use href="#i-chk"/></svg></div><div class="mv">8</div><div class="ml">Resueltas (mes)</div></div>
+    </div>
+    <div style="font-size:12px;font-weight:700;color:var(--red);margin-bottom:8px;display:flex;align-items:center;gap:6px"><svg width="14" height="14"><use href="#i-warn"/></svg> CRITICAS</div>
+    <div class="alc al-c">
+      <div class="ali"><svg width="18" height="18"><use href="#i-warn"/></svg></div>
+      <div style="flex:1"><div class="alt">Tom Clarke — Score critico · Intervencion requerida</div><div class="als">Score 22 · Bloqueado 14 dias · 2 no-show en 30 dias · Requiere conversacion directa del manager</div><div class="alm"><svg width="11" height="11"><use href="#i-clk"/></svg> Hace 2 dias · Sistema automatico</div></div>
+      <div style="flex-shrink:0"><button class="tbtn prim" style="font-size:11px">Resolver</button></div>
+    </div>
+    <div style="font-size:12px;font-weight:700;color:var(--amber);margin-bottom:8px;margin-top:4px;display:flex;align-items:center;gap:6px"><svg width="14" height="14"><use href="#i-warn"/></svg> WARNINGS</div>
+    <div class="alc al-w">
+      <div class="ali"><svg width="18" height="18"><use href="#i-truck"/></svg></div>
+      <div style="flex:1"><div class="alt">KL19 GHJ — Inspeccion pendiente · Dano en techo</div><div class="als">Van bloqueada desde 24/05. Rama en ruta A10. Requiere inspector antes de reactivar.</div><div class="alm"><svg width="11" height="11"><use href="#i-clk"/></svg> Hace 4 dias · Reparaciones</div></div>
+      <div style="flex-shrink:0"><button class="tbtn" style="font-size:11px">Ver detalles</button></div>
+    </div>
+    <div class="alc al-w">
+      <div class="ali"><svg width="18" height="18"><use href="#i-key"/></svg></div>
+      <div style="flex:1"><div class="alt">Llave no devuelta — Tom Clarke</div><div class="als">No registro devolucion en ventana de hoy 19:00-22:00. KL19 GHJ · LOCKER_MAIN.</div><div class="alm"><svg width="11" height="11"><use href="#i-clk"/></svg> Hoy 22:01 · Sistema automatico (DSP §8)</div></div>
+      <div style="flex-shrink:0"><button class="tbtn" style="font-size:11px">Gestionar</button></div>
+    </div>
+  </div>
+</div>
+
+<div class="page" id="pg-reparaciones">
+<div class="topbar"><div class="tl"><button class="hbg" onclick="toggleSB()"><svg width="20" height="20"><use href="#i-menu"/></svg></button><div><div class="pt">Reparaciones</div><div class="ps">Ordenes de mantenimiento y reparacion de flota</div></div></div><div class="tr"><button class="tbtn prim"><svg width="14" height="14"><use href="#i-plus"/></svg> Nueva Orden</button></div></div>
+  <div class="content">
+    <div class="g3">
+      <div class="mc mc-a"><div class="mci"><svg width="20" height="20"><use href="#i-tool"/></svg></div><div class="mv">2</div><div class="ml">En Reparacion</div></div>
+      <div class="mc mc-g"><div class="mci"><svg width="20" height="20"><use href="#i-chk"/></svg></div><div class="mv">8</div><div class="ml">Completadas (mes)</div></div>
+      <div class="mc mc-r"><div class="mci"><svg width="20" height="20"><use href="#i-warn"/></svg></div><div class="mv">1</div><div class="ml">Urgentes</div></div>
+    </div>
+    <div class="card" style="padding:0;overflow:hidden">
+      <div class="tw"><table class="t"><thead><tr><th>Van</th><th>Descripcion</th><th>Prioridad</th><th>Estado</th><th>Fecha</th><th>Tecnico</th><th>Acciones</th></tr></thead><tbody>
+        <tr><td style="font-weight:600">KL19 GHJ</td><td style="font-size:12px">Dano en techo — rama en ruta A10</td><td><span class="pill pr">Alta</span></td><td><span class="pill pa">Pendiente</span></td><td style="font-size:11px;color:var(--muted)">24/05/2026</td><td style="font-size:12px">—</td><td><div class="act"><div class="ab"><svg width="13" height="13"><use href="#i-edit"/></svg></div></div></td></tr>
+        <tr><td style="font-weight:600">SN71 DEF</td><td style="font-size:12px">Dano lateral derecho — colision leve</td><td><span class="pill pa">Media</span></td><td><span class="pill pb">En proceso</span></td><td style="font-size:11px;color:var(--muted)">26/05/2026</td><td style="font-size:12px">AutoTech Ltd</td><td><div class="act"><div class="ab"><svg width="13" height="13"><use href="#i-edit"/></svg></div></div></td></tr>
+        <tr><td style="font-weight:600">YC23 ABC</td><td style="font-size:12px">Mantenimiento regular · 80.000 km</td><td><span class="pill pgr">Baja</span></td><td><span class="pill pg">Completado</span></td><td style="font-size:11px;color:var(--muted)">20/05/2026</td><td style="font-size:12px">FleetFix Co</td><td><div class="act"><div class="ab"><svg width="13" height="13"><use href="#i-eye"/></svg></div></div></td></tr>
+      </tbody></table></div>
+    </div>
+  </div>
+</div>
+
+<div class="page" id="pg-safety">
+<div class="topbar"><div class="tl"><button class="hbg" onclick="toggleSB()"><svg width="20" height="20"><use href="#i-menu"/></svg></button><div><div class="pt">Safety Hub</div><div class="ps">Registro, analisis y prevencion de incidentes operativos</div></div></div><div class="tr"><button class="tbtn prim"><svg width="14" height="14"><use href="#i-plus"/></svg> Registrar Incidente</button></div></div>
+  <div class="content">
+    <div class="g4">
+      <div class="mc mc-r"><div class="mci"><svg width="20" height="20"><use href="#i-warn"/></svg></div><div class="mv">3</div><div class="ml">Incidentes (mes)</div></div>
+      <div class="mc mc-a"><div class="mci"><svg width="20" height="20"><use href="#i-eye"/></svg></div><div class="mv">1</div><div class="ml">Near Misses</div></div>
+      <div class="mc mc-b"><div class="mci"><svg width="20" height="20"><use href="#i-sch"/></svg></div><div class="mv">2</div><div class="ml">Coaching Activo</div></div>
+      <div class="mc mc-g"><div class="mci"><svg width="20" height="20"><use href="#i-shield"/></svg></div><div class="mv">94%</div><div class="ml">Compliance Rate</div></div>
+    </div>
+    <div class="g2" style="align-items:start">
+      <div class="col">
+        <div style="font-size:13px;font-weight:600;color:var(--navy)">Incidentes Recientes</div>
+        <div class="inc"><div class="is is-h"></div><div style="flex:1"><div class="it">Dano lateral — colision con muro</div><div class="im"><svg width="11" height="11"><use href="#i-truck"/></svg> SN71 DEF · <svg width="11" height="11"><use href="#i-user"/></svg> Sara W. · 26/05/2026</div><div class="itags"><span class="itag">Reversing</span><span class="itag">High</span><span class="itag">Left side</span></div></div><span class="pill pa">Pendiente</span></div>
+        <div class="inc"><div class="is is-c"></div><div style="flex:1"><div class="it">Techo danado — rama en ruta A10</div><div class="im"><svg width="11" height="11"><use href="#i-truck"/></svg> KL19 GHJ · <svg width="11" height="11"><use href="#i-user"/></svg> Tom C. · 24/05/2026</div><div class="itags"><span class="itag">Driving</span><span class="itag">Critical</span><span class="itag">Roof</span></div></div><span class="pill pr">Van bloqueada</span></div>
+        <div class="inc"><div class="is is-l"></div><div style="flex:1"><div class="it">Near miss — bollard en estacionamiento</div><div class="im"><svg width="11" height="11"><use href="#i-truck"/></svg> MX22 PLQ · <svg width="11" height="11"><use href="#i-user"/></svg> Ali M. · 22/05/2026</div><div class="itags"><span class="itag">Parking</span><span class="itag">Low</span><span class="itag">Front</span></div></div><span class="pill pg">Reportado</span></div>
+      </div>
+      <div class="col">
+        <div style="font-size:13px;font-weight:600;color:var(--navy)">Coaching Activo</div>
+        <div class="card csm" style="border-left:3px solid var(--red)"><div class="dc" style="margin-bottom:8px"><div class="av" style="background:var(--red)">TC</div><div><div style="font-size:13px;font-weight:600">Tom Clarke</div><div style="font-size:11px;color:var(--muted)">Score: 22 · Bloqueado</div></div></div><div style="font-size:12px;color:var(--navy)">Height awareness training <span style="color:var(--muted)">(2 roof incidents)</span></div><div style="margin-top:8px"><span class="pill pr">Urgente</span></div></div>
+        <div class="card csm" style="border-left:3px solid var(--amber)"><div class="dc" style="margin-bottom:8px"><div class="av" style="background:var(--amber)">SW</div><div><div style="font-size:13px;font-weight:600">Sara Williams</div><div style="font-size:11px;color:var(--muted)">Score: 45 · En pausa</div></div></div><div style="font-size:12px;color:var(--navy)">Reversing awareness coaching recomendado</div><div style="margin-top:8px"><span class="pill pa">Programar</span></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="page" id="pg-reportes">
+<div class="topbar"><div class="tl"><button class="hbg" onclick="toggleSB()"><svg width="20" height="20"><use href="#i-menu"/></svg></button><div><div class="pt">Reportes</div><div class="ps">Exporta informes operativos y evidencia legal</div></div></div><div class="tr"></div></div>
+  <div class="content">
+    <div class="g2">
+      <div class="rc"><div class="ri" style="background:var(--bbg);color:var(--sky)"><svg width="22" height="22"><use href="#i-users"/></svg></div><div style="flex:1"><div style="font-size:14px;font-weight:600;color:var(--navy)">Reporte de Conductores</div><div style="font-size:12px;color:var(--muted);margin-top:3px">Scores, turnos, confirmaciones y cancelaciones por driver</div><div style="font-size:11px;color:var(--muted);opacity:.6;margin-top:6px;display:flex;align-items:center;gap:4px"><svg width="11" height="11"><use href="#i-clk"/></svg> Ultima generacion: hoy</div></div><button class="tbtn"><svg width="13" height="13"><use href="#i-dl"/></svg> Descargar</button></div>
+      <div class="rc"><div class="ri" style="background:var(--gbg);color:var(--green)"><svg width="22" height="22"><use href="#i-cal"/></svg></div><div style="flex:1"><div style="font-size:14px;font-weight:600;color:var(--navy)">Reporte de Turnos</div><div style="font-size:12px;color:var(--muted);margin-top:3px">Confirmaciones, cancelaciones y tasa de exito semanal</div><div style="font-size:11px;color:var(--muted);opacity:.6;margin-top:6px;display:flex;align-items:center;gap:4px"><svg width="11" height="11"><use href="#i-clk"/></svg> 26/05/2026</div></div><button class="tbtn"><svg width="13" height="13"><use href="#i-dl"/></svg> Descargar</button></div>
+      <div class="rc"><div class="ri" style="background:var(--abg);color:var(--amber)"><svg width="22" height="22"><use href="#i-truck"/></svg></div><div style="flex:1"><div style="font-size:14px;font-weight:600;color:var(--navy)">Reporte de Flota</div><div style="font-size:12px;color:var(--muted);margin-top:3px">Estado operativo, reparaciones y asignaciones por van</div><div style="font-size:11px;color:var(--muted);opacity:.6;margin-top:6px;display:flex;align-items:center;gap:4px"><svg width="11" height="11"><use href="#i-clk"/></svg> 25/05/2026</div></div><button class="tbtn"><svg width="13" height="13"><use href="#i-dl"/></svg> Descargar</button></div>
+      <div class="rc"><div class="ri" style="background:var(--rbg);color:var(--red)"><svg width="22" height="22"><use href="#i-key"/></svg></div><div style="flex:1"><div style="font-size:14px;font-weight:600;color:var(--navy)">Reporte de Llaves</div><div style="font-size:12px;color:var(--muted);margin-top:3px">Devoluciones, pendientes y validaciones PIN por estacion</div><div style="font-size:11px;color:var(--muted);opacity:.6;margin-top:6px;display:flex;align-items:center;gap:4px"><svg width="11" height="11"><use href="#i-clk"/></svg> 24/05/2026</div></div><button class="tbtn"><svg width="13" height="13"><use href="#i-dl"/></svg> Descargar</button></div>
+      <div class="rc"><div class="ri" style="background:rgba(127,119,221,.12);color:var(--purple)"><svg width="22" height="22"><use href="#i-shield"/></svg></div><div style="flex:1"><div style="font-size:14px;font-weight:600;color:var(--navy)">Reporte de Incidentes — Safety Hub</div><div style="font-size:12px;color:var(--muted);margin-top:3px">Incidentes, severidad, coaching y acciones tomadas</div><div style="font-size:11px;color:var(--muted);opacity:.6;margin-top:6px;display:flex;align-items:center;gap:4px"><svg width="11" height="11"><use href="#i-clk"/></svg> 22/05/2026</div></div><button class="tbtn"><svg width="13" height="13"><use href="#i-dl"/></svg> Descargar</button></div>
+      <div class="rc" style="border-color:rgba(36,50,86,.15);background:rgba(36,50,86,.02)"><div class="ri" style="background:rgba(36,50,86,.08);color:var(--navy)"><svg width="22" height="22"><use href="#i-report"/></svg></div><div style="flex:1"><div style="font-size:14px;font-weight:600;color:var(--navy)">Exportacion Legal (PDF/TXT)</div><div style="font-size:12px;color:var(--muted);margin-top:3px">Conversaciones completas e historial por conductor · Evidencia DSP-legal</div><div style="font-size:11px;color:var(--sky);margin-top:6px">Configurable por conductor y rango de fechas</div></div><button class="tbtn prim"><svg width="13" height="13"><use href="#i-set"/></svg> Configurar</button></div>
+    </div>
+  </div>
+</div>
+
+<div class="page" id="pg-configuracion">
+<div class="topbar"><div class="tl"><button class="hbg" onclick="toggleSB()"><svg width="20" height="20"><use href="#i-menu"/></svg></button><div><div class="pt">Configuracion</div><div class="ps">Ajusta los parametros del sistema · pepe srl</div></div></div><div class="tr"></div></div>
+  <div class="content">
+    <div class="tabbar" id="cfgtabs">
+      <div class="tab on" onclick="cfgTab(this,'cg-gen')">General</div>
+      <div class="tab" onclick="cfgTab(this,'cg-wa')">WhatsApp</div>
+      <div class="tab" onclick="cfgTab(this,'cg-prog')">Programacion</div>
+      <div class="tab" onclick="cfgTab(this,'cg-fleet')">Politica Fleet</div>
+      <div class="tab" onclick="cfgTab(this,'cg-sheets')">Google Sheets</div>
+      <div class="tab" onclick="cfgTab(this,'cg-sup')">Soporte</div>
+    </div>
+    <div id="cg-gen">
+      <div class="g2" style="align-items:start">
+        <div class="card">
+          <div class="ch" style="margin-bottom:16px"><div><div class="ct">Penalizaciones</div><div class="cs">Puntos descontados por evento (DSP §6)</div></div></div>
+          <div class="fr2">
+            <div class="fg"><label class="fl">No-show</label><div class="fsfx"><input type="number" value="5"><span>pts</span></div></div>
+            <div class="fg"><label class="fl">Sin respuesta (2h15)</label><div class="fsfx"><input type="number" value="3"><span>pts</span></div></div>
+            <div class="fg"><label class="fl">Llave no devuelta</label><div class="fsfx"><input type="number" value="3"><span>pts</span></div></div>
+            <div class="fg"><label class="fl">Emergencia</label><div class="fsfx"><input type="number" value="2"><span>pts</span></div></div>
+            <div class="fg"><label class="fl">Cancelacion con motivo</label><div class="fsfx"><input type="number" value="1"><span>pts</span></div></div>
+            <div class="fg"><label class="fl">Llave devuelta tarde</label><div class="fsfx"><input type="number" value="1"><span>pts</span></div></div>
+          </div>
+          <div class="savr"><button class="bsave"><svg width="14" height="14"><use href="#i-save"/></svg> Guardar</button></div>
+        </div>
+        <div class="card">
+          <div class="ch" style="margin-bottom:16px"><div><div class="ct">Umbrales de Score (DSP §6)</div><div class="cs">Visibles solo internamente. El conductor nunca ve su score.</div></div></div>
+          <div class="thr thr-a">
+            <div class="thr-t">Alerta preventiva al manager</div>
+            <div class="fg"><label class="fl">Score menor a</label><input class="fi" type="number" value="80"></div>
+          </div>
+          <div class="thr thr-a">
+            <div class="thr-t">Boton emergencia desaparece (silencioso)</div>
+            <div class="fg"><label class="fl">Score menor a</label><input class="fi" type="number" value="65"></div>
+          </div>
+          <div class="thr thr-r">
+            <div class="thr-t">Flag Conductor en riesgo en dashboard</div>
+            <div class="fg"><label class="fl">Score menor a</label><input class="fi" type="number" value="50"></div>
+          </div>
+          <div class="thr thr-r" style="margin-bottom:0">
+            <div class="thr-t">Intervencion humana urgente</div>
+            <div class="fg" style="margin-bottom:0"><label class="fl">Score menor a</label><input class="fi" type="number" value="30"></div>
+          </div>
+          <div class="savr" style="margin-top:16px"><button class="bsave"><svg width="14" height="14"><use href="#i-save"/></svg> Guardar</button></div>
+        </div>
+      </div>
+    </div>
+    <div id="cg-wa" style="display:none">
+      <div class="card" style="max-width:560px">
+        <div class="ct" style="margin-bottom:16px">Configuracion WhatsApp API (Meta Cloud API)</div>
+        <div class="fg"><label class="fl">Phone Number ID</label><input class="fi" placeholder="Ej: 1004025002801449"></div>
+        <div class="fg"><label class="fl">WABA ID</label><input class="fi" placeholder="WhatsApp Business Account ID"></div>
+        <div class="fg"><label class="fl">Access Token Permanente</label><input class="fi" type="password" placeholder="Nunca expira"></div>
+        <div class="fg"><label class="fl">Verify Token (Webhook)</label><input class="fi" placeholder="Token de verificacion del webhook"></div>
+        <div class="fg"><label class="fl">Numero de prueba (sandbox)</label><input class="fi" value="+5493764647535"></div>
+        <div class="savr"><button class="bsave"><svg width="14" height="14"><use href="#i-save"/></svg> Guardar</button></div>
+      </div>
+    </div>
+    <div id="cg-prog" style="display:none">
+      <div class="card" style="max-width:560px">
+        <div class="ct" style="margin-bottom:16px">Programacion CRON del Sistema (DSP §4)</div>
+        <div class="fr2">
+          <div class="fg"><label class="fl">Dia del recordatorio semanal</label><select class="fsel"><option>Lunes</option><option>Martes</option><option>Miercoles</option><option>Jueves</option><option>Viernes</option></select></div>
+          <div class="fg"><label class="fl">Hora de envio</label><input class="fi" type="time" value="09:00"></div>
+        </div>
+        <div class="fg"><label class="fl">Hora envio confirmacion de turno</label><input class="fi" type="time" value="20:00"></div>
+        <div class="fg"><label class="fl">Hora apertura ventana de llaves</label><input class="fi" type="time" value="19:00"></div>
+        <div class="fg"><label class="fl">Hora cierre ventana de llaves</label><input class="fi" type="time" value="22:00"></div>
+        <div class="fg"><label class="fl">Hora generacion PIN diario</label><input class="fi" type="time" value="00:00"></div>
+        <div class="savr"><button class="bsave"><svg width="14" height="14"><use href="#i-save"/></svg> Guardar</button></div>
+      </div>
+    </div>
+    <div id="cg-fleet" style="display:none">
+      <div class="card" style="max-width:560px">
+        <div class="ct" style="margin-bottom:16px">Politica de Flota</div>
+        <div class="fg"><label class="fl">Nombre del DSP</label><input class="fi" value="pepe srl"></div>
+        <div class="fg"><label class="fl">Estacion Principal</label><input class="fi" value="DHW1 Harlow"></div>
+        <div class="fg"><label class="fl">Politica de danos (interna)</label><textarea class="fi" rows="4" style="resize:vertical">Todos los danos deben reportarse dentro de las 2 horas siguientes al incidente. El conductor debe proporcionar declaracion escrita y evidencia fotografica.</textarea></div>
+        <div class="savr"><button class="bsave"><svg width="14" height="14"><use href="#i-save"/></svg> Guardar</button></div>
+      </div>
+    </div>
+    <div id="cg-sheets" style="display:none">
+      <div class="card" style="max-width:560px">
+        <div class="ct" style="margin-bottom:16px">Sincronizacion Google Sheets</div>
+        <div class="fg"><label class="fl">URL del Spreadsheet</label><input class="fi" placeholder="https://docs.google.com/spreadsheets/d/..."></div>
+        <div class="fg"><label class="fl">Nombre de la hoja</label><input class="fi" value="Turnos"></div>
+        <div class="savr"><button class="bsave"><svg width="14" height="14"><use href="#i-save"/></svg> Guardar</button></div>
+      </div>
+    </div>
+    <div id="cg-sup" style="display:none">
+      <div class="card" style="max-width:560px">
+        <div class="ct" style="margin-bottom:16px">Contacto de Soporte Tecnico</div>
+        <div class="fg"><label class="fl">Email</label><input class="fi" value="admin@cruznegradev.com"></div>
+        <div class="fg"><label class="fl">Telefono / WhatsApp</label><input class="fi" placeholder="+1 829 000 0000"></div>
+        <div class="savr"><button class="bsave"><svg width="14" height="14"><use href="#i-save"/></svg> Guardar</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="page" id="pg-perfil">
+<div class="topbar"><div class="tl"><button class="hbg" onclick="toggleSB()"><svg width="20" height="20"><use href="#i-menu"/></svg></button><div><div class="pt">Perfil y Seguridad</div><div class="ps">Administra tu cuenta y credenciales de acceso</div></div></div><div class="tr"></div></div>
+  <div class="content">
+    <div class="g2" style="align-items:start">
+      <div class="card">
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:20px"><div class="av av-g" style="width:50px;height:50px;font-size:15px">SH</div><div><div style="font-size:15px;font-weight:700;color:var(--navy)">pedro perez</div><div style="font-size:12px;color:var(--muted);margin-top:2px">Dueno de empresa · pepe srl</div></div></div>
+        <div class="fg"><label class="fl">Nombre completo</label><input class="fi" value="Pedro Perez"></div>
+        <div class="fg"><label class="fl">Email</label><input class="fi" value="shamaly122022@gmail.com"></div>
+        <div class="fg"><label class="fl">Empresa</label><input class="fi" value="pepe srl"></div>
+        <div class="savr"><button class="bsave"><svg width="14" height="14"><use href="#i-save"/></svg> Guardar</button></div>
+      </div>
+      <div class="card">
+        <div class="ct" style="margin-bottom:16px">Cambiar Contrasena</div>
+        <div class="fg"><label class="fl">Contrasena actual</label><input class="fi" type="password" placeholder="..."></div>
+        <div class="fg"><label class="fl">Nueva contrasena</label><input class="fi" type="password" placeholder="..."></div>
+        <div class="fg"><label class="fl">Confirmar contrasena</label><input class="fi" type="password" placeholder="..."></div>
+        <div class="savr"><button class="bsave"><svg width="14" height="14"><use href="#i-lock"/></svg> Actualizar</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="page" id="pg-soporte">
+<div class="topbar"><div class="tl"><button class="hbg" onclick="toggleSB()"><svg width="20" height="20"><use href="#i-menu"/></svg></button><div><div class="pt">Soporte</div><div class="ps">Centro de ayuda y contacto con el equipo tecnico</div></div></div><div class="tr"></div></div>
+  <div class="content">
+    <div class="g3">
+      <div class="card" style="text-align:center;padding:28px 20px;cursor:pointer"><div style="width:50px;height:50px;border-radius:14px;background:var(--bbg);display:flex;align-items:center;justify-content:center;margin:0 auto 12px;color:var(--sky)"><svg width="24" height="24"><use href="#i-mail"/></svg></div><div style="font-size:14px;font-weight:600;color:var(--navy)">Email</div><div style="font-size:12px;color:var(--muted);margin-top:6px">admin@cruznegradev.com</div></div>
+      <div class="card" style="text-align:center;padding:28px 20px;cursor:pointer"><div style="width:50px;height:50px;border-radius:14px;background:var(--gbg);display:flex;align-items:center;justify-content:center;margin:0 auto 12px;color:var(--green)"><svg width="24" height="24"><use href="#i-wa"/></svg></div><div style="font-size:14px;font-weight:600;color:var(--navy)">WhatsApp</div><div style="font-size:12px;color:var(--muted);margin-top:6px">Respuesta en menos de 2h</div></div>
+      <div class="card" style="text-align:center;padding:28px 20px;cursor:pointer"><div style="width:50px;height:50px;border-radius:14px;background:rgba(127,119,221,.12);display:flex;align-items:center;justify-content:center;margin:0 auto 12px;color:var(--purple)"><svg width="24" height="24"><use href="#i-book"/></svg></div><div style="font-size:14px;font-weight:600;color:var(--navy)">Documentacion</div><div style="font-size:12px;color:var(--muted);margin-top:6px">Guias y tutoriales del sistema</div></div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /main -->
+</div><!-- /app -->
+<script>
+function nav(p){
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.ni[data-pg]').forEach(x=>x.classList.remove('active'));
+  var pg=document.getElementById('pg-'+p);
+  if(pg)pg.classList.add('active');
+  document.querySelectorAll('.ni[data-pg="'+p+'"]').forEach(x=>x.classList.add('active'));
+  closeSB();
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('.ni[data-pg]').forEach(function(b){
+  b.addEventListener('click',function(){nav(this.dataset.pg)});
+});
+function toggleSB(){
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sbo').classList.toggle('open');
+}
+function closeSB(){
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sbo').classList.remove('open');
+}
+function cfgTab(el,id){
+  document.querySelectorAll('[id^="cg-"]').forEach(function(t){t.style.display='none'});
+  document.getElementById(id).style.display='block';
+  document.querySelectorAll('#cfgtabs .tab').forEach(function(t){t.classList.remove('on')});
+  el.classList.add('on');
+}
+</script>
+</body>
+</html>
